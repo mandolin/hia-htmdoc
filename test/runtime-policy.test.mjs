@@ -54,8 +54,8 @@ test("HTMDoc source candidate declares one Node.js 22/24 runtime range", async (
 /**
  * Require continuous integration and publication jobs to select supported runtimes.
  *
- * @lang zh-CN 防止 CI 保留旧 Node.js 20 或发布工作流落到低于候选 engines 下界的 Node.js 24 缓存版本。
- * @lang en Prevents CI from retaining Node.js 20 and publication jobs from selecting a cached Node.js 24 version below the candidate engine floor.
+ * @lang zh-CN 保持 Node.js 22/24 测试矩阵，并验证正式发布入口委托给固定版本的共享运行环境。
+ * @lang en Preserve the Node.js 22/24 test matrix and verify that stable publication delegates to a pinned shared runtime.
  */
 test("HTMDoc CI and publication use supported Node.js runtimes", async () => {
   const ci = await readRepositoryFile(".github/workflows/ci.yml");
@@ -63,6 +63,8 @@ test("HTMDoc CI and publication use supported Node.js runtimes", async () => {
   const bootstrapPublish = await readRepositoryFile(".github/workflows/npm-bootstrap-publish.yml");
   assert.match(ci, /node:\s*\n\s*- 22\.23\.4\s*\n\s*- 24\.22\.1\s*\n\s*steps:/);
   assert.doesNotMatch(ci, /20\.20\.2/);
-  assert.match(trustedPublish, /node-version:\s*24\.22\.1/);
+  const stablePin = trustedPublish.match(/^    uses: mandolin\/HIA-Documentation\/\.github\/workflows\/publish-npm-stable\.yml@([a-f0-9]{40})\s*$/mu)?.[1];
+  assert.ok(stablePin && trustedPublish.includes("release_revision: " + stablePin));
+  assert.doesNotMatch(trustedPublish, /node-version:|run: npm publish/u);
   assert.match(bootstrapPublish, /node-version:\s*24\.22\.1/);
 });
