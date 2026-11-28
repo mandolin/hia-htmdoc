@@ -105,17 +105,17 @@ function main() {
     }
   }
 
-  // <lang><zh-CN>工作流文本检查锁住最小 OIDC 权限、不可变 action SHA、显式确认和 publish-ready resolver。</zh-CN><en>Workflow text checks lock the minimum OIDC permission, immutable action SHAs, explicit confirmation, and the publish-ready resolver.</en></lang>
+  // <lang><zh-CN>维护仓固定共享控制与最小 OIDC 权限，实际归档和写入判据由统一流程验证。</zh-CN><en>The owner pins shared control and OIDC permissions; the common workflow verifies the archives and write guards.</en></lang>
   const workflow = fs.readFileSync(path.join(root, ".github", "workflows", inventory.trustedPublisher.workflow), "utf8");
-  assert.match(workflow, /node-version:\s*24\.22\.1/, "Trusted Publish Node.js baseline drifted.");
+  const stablePin = workflow.match(/^    uses: mandolin\/HIA-Documentation\/\.github\/workflows\/publish-npm-stable\.yml@([a-f0-9]{40})\s*$/mu)?.[1];
+  assert.ok(stablePin && workflow.includes("release_revision: " + stablePin), "Stable publisher must pin the same shared control revision.");
+  assert.ok(!workflow.includes("npm publish"), "Trusted Publish cannot bypass shared checks.");
   for (const requiredText of [
     "id-token: write",
     "contents: read",
-    "publish @hia-doc htmdoc package",
-    "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
-    "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
-    "--publish-ready",
-    "--provenance"
+    "actions: read",
+    "default: stable-audit",
+    "github.event_name == 'workflow_dispatch' && inputs.operation == 'stable-publish'"
   ]) {
     assert.ok(workflow.includes(requiredText), `Trusted Publish workflow is missing: ${requiredText}`);
   }
