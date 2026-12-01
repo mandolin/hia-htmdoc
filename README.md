@@ -21,22 +21,26 @@ Core annotations use unprefixed tags such as `@component`, `@template`,
 
 ## Standalone CLI
 
-Eight `@hia-doc/*` packages have coordinated `1.0.0` source candidates.
-Registry publication is separate; published `0.1.0` archives remain unchanged.
-For local development from a source checkout:
+The eight HIA HTMDoc packages were published at `1.0.0`. In an npm project
+on Node.js `^22.23.4 || ^24.22.1`, install the
+[HTMDoc runner](https://www.npmjs.com/package/@hia-doc/htmdoc-runner/v/1.0.0):
 
 ```sh
-npm ci
-npm run smoke:standalone
+npm install --save-dev --save-exact @hia-doc/htmdoc-runner@1.0.0
 ```
 
-The public command exposed by `@hia-doc/htmdoc-runner` is:
+Save the configuration below as `htmdoc.config.json` at the project root.
+Provide `src/index.html` and `custom-elements.json`, or keep only the input
+you intend to document. Run the installed command:
 
 ```sh
-htmdoc --config htmdoc.config.json
+npm exec --offline -- htmdoc --config htmdoc.config.json
 ```
 
-Minimal config:
+中文：在项目中安装正式版运行器后，配置 HTML 文件或 Custom Elements Manifest，再执行本地命令。
+迁移旧配置前请参阅[迁移指南](MIGRATION.md)。
+
+Example configuration:
 
 ```json
 {
@@ -131,8 +135,8 @@ against its packaged documentation and checks real isolated tarball consumption.
 
 - Node.js `^22.23.4 || ^24.22.1`; local development is pinned to `24.22.1` with mise.
 - CI release gates cover Node.js 22.23.4 and 24.22.1.
-- The already published `0.1.0` tarballs retain their original package metadata;
-  the source-tree engine declaration takes effect for consumers with a later package release.
+- The published `1.0.0` packages use the runtime range above. The historical
+  `0.1.0` tarballs retain their original package metadata.
 - parse5 `7.3.0`.
 - Current source extraction/config/profile `1.0.0`, with exact historical `0.1.0-draft` reading and explicit migration; see [migration](MIGRATION.md).
 - Current source documentation producer/producer-result contract `1.0.0`.
